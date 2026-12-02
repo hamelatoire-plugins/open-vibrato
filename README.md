@@ -1,0 +1,193 @@
+# Open Vibrato
+
+A vibrato in VST3 and CLAP formats (plus Audio Unit on macOS), written in Rust with
+[nice-plug](https://codeberg.org/RustAudio/nice-plug) and egui: a delay line read at a delay
+that an LFO sweeps up and down, so the pitch wobbles. The depth is in cents, so it keeps its
+size at any speed, and the LFO can lock to your song's tempo. Free software under the
+GPL-3.0-or-later.
+
+<img src="docs/screenshots/plugin.png" alt="Open Vibrato's simple view: the pitch change over time as a wave in cents, the LFO's sine with a dot on it, input and output meters, and the Rate and Depth knobs">
+
+## Features
+
+Two views, picked at the top of the window. The **simple** view has the Rate and Depth knobs;
+the **advanced** view adds the Hz/Sync switch, Spread and Output. Hidden controls keep working,
+and the simple view names any that are away from their defaults
+([ADR 0013](docs/adr/0013-simple-and-advanced-views.md)).
+
+<img src="docs/screenshots/advanced.png" alt="Open Vibrato's advanced view: the Rate, Depth and Spread knobs with the Hz/Sync switch, and the Output knob">
+
+<img src="docs/screenshots/simple-with-hidden-settings.png" alt="Open Vibrato's simple view with the Wide Shimmer preset, and an orange line reading Also set in Advanced: Spread">
+
+- **Depth in cents** (0 to 100, the peak pitch change upwards; 100 is a semitone). It holds at
+  every rate, because the plugin works out how far to sweep the delay from the speed of the
+  LFO ([ADR 0004](docs/adr/0004-pitch-from-a-swept-delay-with-depth-in-cents.md)).
+- **Rate** from 0.5 to 14 Hz, or **synced** to the host's tempo from 8 bars to 1/32
+  (straight, dotted or triplet). Synced, the LFO follows the song position, so it moves the
+  same way on every playback ([ADR 0005](docs/adr/0005-synced-lfo-follows-the-song-position.md)).
+- **Two shapes**: **Sine** for a smooth glide, **Triangle** for a pitch that flips between
+  sharp and flat ([ADR 0006](docs/adr/0006-sine-and-triangle-shapes.md)).
+- **Spread**: how far ahead the right channel's LFO runs of the left's, up to 180°.
+- **Output** gain.
+- **Eight factory presets** in the header's Preset menu: Gentle Vocal, Rotary Wobble, Surf
+  Warble, Tape Wow, Wide Shimmer, Eighth Pulse, Slow Drunk and Seasick. A preset sets every
+  knob except Output, goes through the host so it can be undone, and the menu reads "Custom"
+  once a knob moves ([ADR 0011](docs/adr/0011-factory-presets.md)).
+- **User presets** in the same menu: save the current settings under a name, load them later and
+  delete them. Each is a JSON file in `Documents\Hamelatoire\Open Vibrato\Presets` (on macOS,
+  `~/Library/Audio/Presets/Hamelatoire/Open Vibrato/Presets`), so it can be copied or shared. The
+  Folder button opens that folder ([ADR 0014](docs/adr/0014-user-presets.md)).
+- The **pitch change over time** for both channels, the **LFO's shape** with where each
+  channel is in it, and **input and output meters**.
+- Mono or stereo. Drag the corner to resize the window. Drag a knob up or down to turn it,
+  hold Shift for fine steps, and double-click to reset it.
+
+There is no dry signal and no Mix knob: a vibrato is wet only, and mixing the dry signal back
+in makes a chorus. The delay is part of the effect, so the plugin reports no latency; see
+ADR 0004.
+
+## How it works
+
+Each channel writes into its own delay line and reads it back at a delay of 0.5 ms plus a
+sweep the LFO moves up and down, using 4-point Hermite interpolation between samples, so the
+delay glides without zipper noise. A shrinking delay plays the signal faster and a growing one
+slower, which is the pitch change. The sweep is `(2^(cents/1200) - 1) / (k * rate)` (with `k`
+of π for the sine and 2 for the triangle), capped at 40 ms. [`src/delay.rs`](src/delay.rs) and
+[`src/lfo.rs`](src/lfo.rs) are the building blocks, each with its own tests;
+[`src/vibrato.rs`](src/vibrato.rs) wires them together. Nothing is allocated on the audio thread.
+
+Decisions behind the design, and the alternatives that were turned down, are recorded in
+[`docs/adr/`](docs/adr). Check there before changing how something works. An ADR marked
+`proposed` isn't built on `main` yet.
+
+## Building
+
+```sh
+cargo xtask bundle vibrato --release
+```
+
+This writes `target/bundled/OpenVibrato.vst3` and `OpenVibrato.clap`. On Windows, copy them to
+`C:\Program Files\Common Files\VST3` and `C:\Program Files\Common Files\CLAP`, or use the
+installer below.
+
+Every push to `main` and every pull request is built for Windows, Linux and macOS (universal:
+Apple Silicon and Intel) by `.github/workflows/build.yml`. The bundles are attached to each run
+as artifacts. A pull request that only changes the website or documentation (`site/`, `docs/`,
+`.claude/`, `.github/workflows/pages.yml` or any `.md` file) skips the build steps, so its
+required checks pass at once.
+
+The macOS build also has `OpenVibrato.component`, an Audio Unit for Logic, GarageBand and other
+hosts that only load Audio Units. It's the CLAP wrapped with
+[clap-wrapper](https://github.com/free-audio/clap-wrapper), with the CLAP inside it, so it works
+on its own. To build it on a Mac, run `./au/build.sh` after
+`cargo xtask bundle-universal vibrato --release`. CI checks it with Apple's `auval`.
+
+The macOS builds aren't signed, so macOS blocks them at first. After copying them to
+`~/Library/Audio/Plug-Ins/VST3`, `~/Library/Audio/Plug-Ins/CLAP` and
+`~/Library/Audio/Plug-Ins/Components`, clear the quarantine flag with
+`xattr -dr com.apple.quarantine` on each bundle.
+
+There's also a standalone app:
+
+```sh
+cargo run --release --bin vibrato-standalone -- --input-device ""
+```
+
+An empty `--input-device` lists the available inputs. Pass one of the names to process it. If
+WASAPI complains about the buffer size, pass `--sample-rate` and `--period-size` to match the
+interface, such as `--sample-rate 44100 --period-size 1024`. The standalone has no transport,
+so a synced LFO runs at 120 BPM.
+
+### Installing on Windows with the wizard
+
+Download `open-vibrato-<version>-windows-setup.exe` from the
+[latest release](https://github.com/hamelatoire-plugins/open-vibrato/releases/latest) and run
+it. It asks for administrator rights, then has a checkbox for each format: VST3 goes to
+`C:\Program Files\Common Files\VST3` and CLAP to `C:\Program Files\Common Files\CLAP`. Run it
+again to update. The installer isn't signed, so SmartScreen may warn about it. Choose
+"More info", then "Run anyway".
+
+To build the installer yourself, install [Inno Setup](https://jrsoftware.org/isinfo.php) 6,
+bundle the plugin, then run `installer/windows/build.ps1`:
+
+```powershell
+cargo xtask bundle vibrato --release
+./installer/windows/build.ps1
+```
+
+It writes the installer to `target/installer/`.
+
+### Installing on macOS with the installer
+
+Download `open-vibrato-<version>-macos.pkg` from the
+[latest release](https://github.com/hamelatoire-plugins/open-vibrato/releases/latest) and open it.
+Choose **Customize** to untick formats. The plugin (universal: Apple Silicon and Intel) goes to
+`/Library/Audio/Plug-Ins/VST3`, `.../CLAP` and `.../Components` (the Audio Unit),
+so the installer asks for an administrator password. Open a newer one to update.
+
+The package isn't signed or notarized yet, so macOS refuses to open it at first:
+
+- **macOS 15 Sequoia and later:** click **Done**, open **System Settings → Privacy & Security**,
+  scroll down to the message about the package and click **Open Anyway**, then confirm with your
+  password.
+- **macOS 14 and earlier:** Control-click (or right-click) the package in Finder, choose
+  **Open**, then **Open** again in the dialog.
+
+Plugins installed by the package aren't quarantined, so they load without the `xattr` step the
+zip needs. If you copied the plugin to `~/Library/Audio/Plug-Ins` before, delete that copy so
+your host doesn't list it twice. macOS has no uninstaller for packages: to remove the plugin,
+delete its bundles from the folders above, then forget its receipts:
+
+```sh
+pkgutil --pkgs | grep com.hamelatoire.open-vibrato
+sudo pkgutil --forget com.hamelatoire.open-vibrato.vst3   # and .clap, .au
+```
+
+To build the package yourself on a Mac, bundle the plugin and the Audio Unit as above, then run
+`./installer/macos/build.sh`. It writes the package to `target/installer/`. See
+[ADR 0012](docs/adr/0012-macos-installer-with-pkgbuild.md).
+
+## Tests
+
+```sh
+cargo test --lib
+```
+
+The tests check that mix 0 passes the input through bit for bit (negative zero, denormals and
+loud peaks included) in every mode, that depth 0 is a pure delayed copy (exact at a whole
+number of samples, and a correctly shifted sine at a fractional delay), that Hermite
+interpolation is exact on whole delays and straight lines, that the LFO sweeps the delay from
+the Delay knob up by the Depth, that voices are spread through the cycle and Spread offsets the
+right channel, Lush's staggered delays, that nothing produces NaNs or denormals at extreme
+settings or from NaN and infinite input and the tail decays to silence, that it stays stable
+and bounded at maximum positive and negative feedback, the synced rates and the phase locked to
+the song position, that width 0 makes the wet signal mono, mono input, that changing the voice
+count doesn't click, the low cut, that processing never allocates, and that every factory
+preset names real parameters within their ranges, stays free of NaNs and is recognised by the
+menu until a knob moves. The user preset tests check that a saved preset loads back to the same
+values, that unknown and missing parameters are handled, that bad files are skipped, and that
+names are made safe for file names.
+
+## Releases
+
+To publish a [release](https://github.com/hamelatoire-plugins/open-vibrato/releases), add a
+label to the pull request before merging it:
+
+| Label           | Example         |
+| --------------- | --------------- |
+| `release:patch` | 0.1.4 → 0.1.5   |
+| `release:minor` | 0.1.4 → 0.2.0   |
+| `release:major` | 0.1.4 → 1.0.0   |
+
+A merge without one of these labels publishes nothing. The release has the VST3 and CLAP
+bundles for Windows, Linux and macOS attached, the Audio Unit in the macOS zip, and the Windows and macOS
+installers. To publish a specific version, push a tag such as `v0.2.0`. See
+[ADR 0008](docs/adr/0008-release-label-on-the-pull-request.md).
+
+After a release, run `/update-website` in Claude Code. The skill in
+`.claude/skills/update-website/` compares the site in `site/` with what the release contains,
+then opens a pull request for whatever is out of date.
+
+## Licence
+
+GPL-3.0-or-later; see `COPYING`.

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Vibrato: a free vibrato plugin</title>
+  <meta name="description" content="A free, open-source vibrato plugin: a wobbling pitch with the depth in cents, tempo sync and stereo spread, in VST3 and CLAP formats for Windows, macOS and Linux, plus an Audio Unit on macOS.">
+  <meta property="og:title" content="Open Vibrato">
+  <meta property="og:description" content="A free, open-source vibrato plugin: a wobbling pitch with the depth in cents, tempo sync and stereo spread, in VST3 and CLAP formats for Windows, macOS and Linux, plus an Audio Unit on macOS.">
+  <meta property="og:image" content="screenshots/plugin.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Open Vibrato</a>
+    <nav>
+      <a class="hub" href="https://hamelatoire-plugins.github.io/">&larr; All plugins</a>
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/hamelatoire-plugins/open-vibrato">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <h1>Open Vibrato</h1>
+        <p class="lede">A free vibrato plugin for your DAW. Give a guitar, a synth or a vocal a pitch
+          wobble from a gentle shimmer to a warped tape, with a depth in cents that stays the same at any speed.</p>
+        <ul class="tags">
+          <li>VST3</li>
+          <li>CLAP</li>
+          <li>Audio Unit</li>
+          <li>Windows</li>
+          <li>macOS</li>
+          <li>Linux</li>
+          <li>Free and open source (GPL)</li>
+        </ul>
+        <div class="actions">
+          <a class="button primary" href="#download">Download</a>
+          <a class="button" href="https://github.com/hamelatoire-plugins/open-vibrato">Source on GitHub</a>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="screenshots/plugin.png" width="1500" height="930"
+             alt="Open Vibrato: the pitch change over time as a wave in cents, the LFO's sine with a dot on it, input and output meters, and the Rate and Depth knobs">
+        <figcaption>Sine shape at 5 Hz and 30 cents, the right channel 90&deg; ahead</figcaption>
+      </figure>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>What it does</h2>
+        <p class="sub">A vibrato that stays in tune with itself.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Depth in cents</h3>
+            <p>Peak pitch change up to a semitone. It stays the same size at any rate, because the plugin works out the sweep from the LFO&rsquo;s speed.</p>
+          </div>
+          <div class="card">
+            <h3>Sine or triangle</h3>
+            <p>Sine for a smooth glide, triangle for a pitch that flips between sharp and flat.</p>
+          </div>
+          <div class="card">
+            <h3>In time with the song</h3>
+            <p>A rate from 0.5 to 14&nbsp;Hz, or synced from 8 bars to 1/32, dotted and triplet included. Synced, it follows the song position.</p>
+          </div>
+          <div class="card">
+            <h3>Smooth, clean delays</h3>
+            <p>The delay glides between samples with Hermite interpolation, so there&rsquo;s no zipper noise.</p>
+          </div>
+          <div class="card">
+            <h3>Stereo spread</h3>
+            <p>Run the right channel&rsquo;s LFO up to half a cycle behind the left for a wide, swirling vibrato.</p>
+          </div>
+          <div class="card">
+            <h3>Wet only, no latency to report</h3>
+            <p>No mix knob: a vibrato is all wet, and Open Chorus covers the blended sound.</p>
+          </div>
+          <div class="card">
+            <h3>See it move</h3>
+            <p>The pitch change over time on both channels, the LFO with where each channel is, and input and output meters.</p>
+          </div>
+          <div class="card">
+            <h3>Free, for good</h3>
+            <p>Licensed GPL-3.0-or-later. Read it, build it, change it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="formats">
+      <div class="wrap">
+        <h2>Formats</h2>
+        <p class="sub">All three formats run the same vibrato.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>VST3</h3>
+            <p>For most DAWs: Ableton Live, Cubase, Studio One, Reaper, FL Studio, Bitwig and more.</p>
+          </div>
+          <div class="card">
+            <h3>CLAP</h3>
+            <p>For DAWs with CLAP support, such as Bitwig, Reaper and Studio One.</p>
+          </div>
+          <div class="card">
+            <h3>Audio Unit</h3>
+            <p>For Logic Pro and GarageBand on macOS, which only load Audio Units.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Download</h2>
+        <p class="sub">Every download comes from the
+          <a href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest">latest release on GitHub</a>.</p>
+
+        <!--
+          Each link with data-asset points at releases/latest/download/<asset>, so it works with
+          no script. download.js checks the latest release: if there isn't one, the links fall
+          back to the releases page; if there is, links to files it doesn't have are hidden, and
+          links with data-asset-pattern (file names that carry the version) are filled in.
+          A link with data-fallback stays, pointing at the latest release page, when the file
+          isn't found.
+        -->
+        <div class="grid">
+          <div class="card platform">
+            <h3>Windows <small>64-bit</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset-pattern="-windows-setup\.exe$" data-fallback
+                   href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest">
+                  <strong>Installer</strong><span>Installs the VST3 and CLAP plugins</span></a>
+              </li>
+              <li>
+                <a data-asset="open-vibrato-plugins-windows.zip"
+                   href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest/download/open-vibrato-plugins-windows.zip">
+                  <strong>VST3 and CLAP</strong><span>open-vibrato-plugins-windows.zip</span></a>
+              </li>
+            </ul>
+          </div>
+          <div class="card platform">
+            <h3>macOS <small>Apple Silicon and Intel</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset-pattern="-macos\.pkg$"
+                   href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest">
+                  <strong>Installer</strong><span>Installs the VST3, CLAP and Audio Unit plugins</span></a>
+              </li>
+              <li>
+                <a data-asset="open-vibrato-plugins-macos-universal.zip"
+                   href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest/download/open-vibrato-plugins-macos-universal.zip">
+                  <strong>VST3, CLAP and Audio Unit</strong><span>open-vibrato-plugins-macos-universal.zip</span></a>
+              </li>
+            </ul>
+          </div>
+          <div class="card platform">
+            <h3>Linux <small>x86-64</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset="open-vibrato-plugins-linux.zip"
+                   href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest/download/open-vibrato-plugins-linux.zip">
+                  <strong>VST3 and CLAP</strong><span>open-vibrato-plugins-linux.zip</span></a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="release-note" id="release-note">Can't find your file? See
+          <a href="https://github.com/hamelatoire-plugins/open-vibrato/releases">all releases</a>.</p>
+
+        <div class="install">
+          <h3>Installing the plugins</h3>
+          <p>On Windows and macOS, the installers put the plugins in the right folders for you. Otherwise,
+            unzip and copy the <code>.vst3</code> and <code>.clap</code> bundles into your plugin
+            folders, then rescan plugins in your DAW. On macOS, the Audio Unit
+            (<code>.component</code>) goes in <code>~/Library/Audio/Plug-Ins/Components</code>.</p>
+          <table>
+            <thead>
+              <tr><th>System</th><th>VST3</th><th>CLAP</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Windows</td><td><code>C:\Program Files\Common Files\VST3</code></td><td><code>C:\Program Files\Common Files\CLAP</code></td></tr>
+              <tr><td>macOS</td><td><code>~/Library/Audio/Plug-Ins/VST3</code></td><td><code>~/Library/Audio/Plug-Ins/CLAP</code></td></tr>
+              <tr><td>Linux</td><td><code>~/.vst3</code></td><td><code>~/.clap</code></td></tr>
+            </tbody>
+          </table>
+          <p>The macOS zips aren't signed, so macOS blocks them at first. After copying them,
+            clear the quarantine flag with <code>xattr -dr com.apple.quarantine</code> on each
+            bundle.</p>
+          <p>The macOS installer isn't signed yet either. On macOS 15 and later, open it once,
+            then choose Open Anyway under System Settings → Privacy &amp; Security. On earlier
+            versions, Control-click it and choose Open.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Open Vibrato is free software under the
+      <a href="https://github.com/hamelatoire-plugins/open-vibrato/blob/main/COPYING">GPL-3.0-or-later</a>.
+      Source, issues and build instructions are on
+      <a href="https://github.com/hamelatoire-plugins/open-vibrato">GitHub</a>.
+      It's one of the free <a href="https://hamelatoire-plugins.github.io/">Hamelatoire audio plugins</a>.
+      VST is a trademark of Steinberg Media Technologies GmbH.
+    </div>
+  </footer>
+
+  <script src="download.js" defer></script>
+</body>
+</html>
