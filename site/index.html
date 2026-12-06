@@ -167,11 +167,29 @@
             <h3>Linux <small>x86-64</small></h3>
             <ul class="files">
               <li>
+                <a data-asset-pattern="-linux-amd64\.deb$" data-fallback
+                   href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest">
+                  <strong>Debian and Ubuntu package</strong><span>Installs the VST3 and CLAP plugins system-wide (.deb)</span></a>
+              </li>
+              <li>
+                <a data-asset-pattern="-linux-x86_64\.rpm$" data-fallback
+                   href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest">
+                  <strong>Fedora package</strong><span>Installs the VST3 and CLAP plugins system-wide (.rpm)</span></a>
+              </li>
+              <li>
+                <a data-asset-pattern="-linux-x86_64\.pkg\.tar\.zst$" data-fallback
+                   href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest">
+                  <strong>Arch package</strong><span>Installs the VST3 and CLAP plugins system-wide (.pkg.tar.zst)</span></a>
+              </li>
+              <li>
                 <a data-asset="open-vibrato-plugins-linux.zip"
                    href="https://github.com/hamelatoire-plugins/open-vibrato/releases/latest/download/open-vibrato-plugins-linux.zip">
                   <strong>VST3 and CLAP</strong><span>open-vibrato-plugins-linux.zip</span></a>
               </li>
             </ul>
+            <p>Install a package with <code>sudo apt install ./<em>file</em>.deb</code>,
+              <code>sudo dnf install ./<em>file</em>.rpm</code> or
+              <code>sudo pacman -U ./<em>file</em>.pkg.tar.zst</code>. Needs root.</p>
           </div>
         </div>
 
@@ -180,7 +198,8 @@
 
         <div class="install">
           <h3>Installing the plugins</h3>
-          <p>On Windows and macOS, the installers put the plugins in the right folders for you. Otherwise,
+          <p>On Windows and macOS, the installers put the plugins in the right folders for you. The Linux
+            packages put them in <code>/usr/lib/vst3</code> and <code>/usr/lib/clap</code>. Otherwise,
             unzip and copy the <code>.vst3</code> and <code>.clap</code> bundles into your plugin
             folders, then rescan plugins in your DAW. On macOS, the Audio Unit
             (<code>.component</code>) goes in <code>~/Library/Audio/Plug-Ins/Components</code>.</p>
